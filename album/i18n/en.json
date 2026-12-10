@@ -30,7 +30,8 @@
     "walletNoConectada": "You must connect your wallet.",
     "noContrato": "Cannot transfer to a smart contract.",
     "dirVacia":"Destination address is required.",
-    "noEntero":"The amount must be a whole number."
+    "nftNoSeleccionado":"No NFT has been selected.",
+    "noEthereum":"You must connect your wallet to Ethereum Mainnet."
   },
   "transferencia": {
     "transferir": "Transfer",

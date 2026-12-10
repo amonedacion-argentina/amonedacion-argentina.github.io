@@ -30,7 +30,8 @@
     "walletNoConectada":"Debe conectar su wallet.",
     "noContrato":"No se puede transferir a un contrato inteligente.",
     "dirVacia":"Debe ingresar una dirección de destino.",
-    "noEntero":"La cantidad debe ser un número entero."
+    "nftNoSeleccionado":"No se ha seleccionado ningún NFT.",
+    "noEthereum":"Debe conectar su wallet a Ethereum Mainnet."
   },
   "transferencia": {
     "transferir":"Transferir",
