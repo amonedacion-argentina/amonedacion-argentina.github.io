@@ -45,59 +45,69 @@ async function confirmarTransferencia() {
     btnEnviar.disabled = true;
     btnEnviar.innerText = App.estado.i18n?.transferencia?.enviando || 'Enviando...';
 
-    const to = document.getElementById('direccion-destino').value.trim();
-    const cantidadStr = document.getElementById('cantidad-transferir').value;
-    const cantidad = parseInt(cantidadStr);
-    const provider = new ethers.providers.Web3Provider(window.ethereum);
-    const signer = provider.getSigner();
-
-    if (!App.estado.walletConectada || !App.estado.direccionWallet) {
-        mostrarError(App.estado.i18n?.error?.walletNoConectada || 'Debe conectar su wallet.');
-        resetearBotonEnviar(btnEnviar);
-        return;
-    }
-
-    if (!to) {
-        mostrarError(App.estado.i18n?.error?.dirVacia || 'Debe ingresar una dirección de destino.');
-        resetearBotonEnviar(btnEnviar);
-        return;
-    }
-    
-    if (!ethers.utils.isAddress(to)) {
-        mostrarError(App.estado.i18n?.error?.dirInvalida || 'Dirección inválida.');
-        resetearBotonEnviar(btnEnviar);
-        return;
-    }
-
-    if (to.toLowerCase() === App.estado.direccionWallet.toLowerCase()) {
-        mostrarError(App.estado.i18n?.error?.mismoDestino || 'No puede transferir a su propia wallet.');
-        resetearBotonEnviar(btnEnviar);
-        return;
-    }
-
-    if (!cantidadStr || isNaN(cantidad) || cantidad < 1 || cantidad > nftSeleccionado.cantidad) {
-        mostrarError(App.estado.i18n?.error?.cantidadInvalida || 'Cantidad inválida.');
-        resetearBotonEnviar(btnEnviar);
-        return;
-    }
-
-    if (!Number.isInteger(cantidad)) {
-        mostrarError(App.estado.i18n?.error?.noEntero || 'La cantidad debe ser un número entero.');
-        resetearBotonEnviar(btnEnviar);
-        return;
-    }
-
-    const code = await provider.getCode(to);
-    if (code !== '0x') {
-        mostrarError(App.estado.i18n?.error?.noContrato || 'No se puede transferir a un contrato inteligente.');
-        resetearBotonEnviar(btnEnviar);
-        return;
-    }
-
     try {
-        const contrato = new ethers.Contract(App.config.CONTRATO, [
-            'function safeTransferFrom(address from, address to, uint256 id, uint256 amount, bytes data)'
-        ], signer);
+        const to = document.getElementById('direccion-destino').value.trim();
+        const cantidadStr = document.getElementById('cantidad-transferir').value;
+        const cantidad = Number(cantidadStr);
+
+        // Verifica wallet conectada
+        if (!App.estado.walletConectada || !App.estado.direccionWallet) {
+            mostrarError(App.estado.i18n?.error?.walletNoConectada || 'Debe conectar su wallet.');
+            return;
+        }
+
+        if (!nftSeleccionado) {
+            mostrarError(App.estado.i18n?.error?.nftNoSeleccionado || 'No se ha seleccionado ningún NFT.');
+            return;
+        }
+
+        // Verifica dirección
+        if (!to) {
+            mostrarError(App.estado.i18n?.error?.dirVacia || 'Debe ingresar una dirección de destino.');
+            return;
+        }
+
+        if (!ethers.utils.isAddress(to)) {
+            mostrarError(App.estado.i18n?.error?.dirInvalida || 'Dirección inválida.');
+            return;
+        }
+
+        if (to.toLowerCase() === App.estado.direccionWallet.toLowerCase()) {
+            mostrarError(App.estado.i18n?.error?.mismoDestino || 'No puede transferir a su propia wallet.');
+            return;
+        }
+
+        // Verifica cantidad
+        if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > nftSeleccionado.cantidad) {
+            mostrarError(App.estado.i18n?.error?.cantidadInvalida || 'Cantidad inválida.');
+            return;
+        }
+
+        // Conecta provider y signer
+        const provider = new ethers.providers.Web3Provider(window.ethereum);
+        const signer = provider.getSigner();
+
+        // Verifica red Ethereum Mainnet
+        const network = await provider.getNetwork();
+
+        if (network.chainId !== 1) {
+            mostrarError(App.estado.i18n?.error?.noEthereum || 'Debe conectar su wallet a Ethereum Mainnet.');
+            return;
+        }
+
+        // Verifica si el destino es un contrato convencional
+        const code = await provider.getCode(to);
+        const esWallet7702 = code.startsWith('0xef0100') && code.length === 48; // Permite wallets con delegación EIP-7702
+
+        if (code !== '0x' && !esWallet7702) {
+            mostrarError(App.estado.i18n?.error?.noContrato || 'No se puede transferir a un contrato inteligente.');
+            return;
+        }
+
+        // Ejecuta transferencia ERC-1155
+        const contrato = new ethers.Contract(App.config.CONTRATO,[
+                'function safeTransferFrom(address from, address to, uint256 id, uint256 amount, bytes data)'
+            ], signer);
 
         const tx = await contrato.safeTransferFrom(App.estado.direccionWallet, to, nftSeleccionado.id, cantidad, "0x");
         await tx.wait();
@@ -105,14 +115,17 @@ async function confirmarTransferencia() {
         cerrarPopupTransferencia();
         await cargarTodosLosBalances();
         mostrarExito(App.estado.i18n?.transferencia?.realizada || 'Transferencia realizada.');
+
     } catch (error) {
-        console.error('Error al transferir: ', error);
-        if (error.code === 'ACTION_REJECTED') {
+        console.error('Error al transferir:', error);
+
+        if (error.code === 'ACTION_REJECTED' || error.code === 4001) {
             mostrarError(App.estado.i18n?.error?.rechazadaUsuario || 'Transferencia cancelada por el usuario.');
         } else {
             mostrarError(App.estado.i18n?.error?.alTransferir || 'Error al realizar la transferencia.');
         }
-     } finally {
+
+    } finally {
         resetearBotonEnviar(btnEnviar);
     }
 }
