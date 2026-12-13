@@ -9,7 +9,7 @@ const App = {
             'https://dweb.link/ipfs/'
         ],
         CACHE_METADATA: './json/ipfs-cache/',
-        CID: 'bafybeie4zlzh7fejs4v7qjylxvatsbuuslcb4wu2x5ildg7d6t3cyxjp7y', // Este sirve para modo incognito o sin Metamask (sino se actualiza el IPFS HASH automáticamente al iniciar la app).
+        CID: 'bafybeif653ahi6p2jvuhmefe3t5izp6vmamcs3vsigqks46q2qfybi22jy', // Este sirve para modo incognito o sin Metamask (sino se actualiza el IPFS HASH automáticamente al iniciar la app).
         OPENSEA_URL: 'https://opensea.io/assets/ethereum/',
         OKX_URL: 'https://web3.okx.com/es-es/nft/asset/eth/',
         //RARIBLE_URL: 'https://rarible.com/ethereum/items/',
