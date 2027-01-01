@@ -412,15 +412,12 @@ function normalizarCanto(valor) {
         '16 e/cm.': 'estriado',
         '19 e/cm.': 'estriado',
         '20 e/cm.': 'estriado',
-        '21 e/cm': 'estriado',
         '21 e/cm.': 'estriado',
-        '22 e/cm': 'estriado',
         '22 e/cm.': 'estriado',
         '23 e/cm.': 'estriado',
-        '24 e/cm': 'estriado',
         '24 e/cm.': 'estriado',
-        '26 e/cm': 'estriado',
-        '26 e/cm.': 'estriado'
+        '26 e/cm.': 'estriado',
+        '27 e/cm.': 'estriado'
     };
 
     return agrupaciones[valor] || valor;
